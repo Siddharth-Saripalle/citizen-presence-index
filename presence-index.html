@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Presence Index · 2050 Civic System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Serif+Display&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F5F5F3;
+    --white: #FFFFFF;
+    --teal: #3D7A75;
+    --teal-dark: #2B5E5A;
+    --teal-light: #E0EEEC;
+    --teal-mid: #9DCAC6;
+    --amber: #C98B2A;
+    --amber-light: #FDF3E0;
+    --blue: #4F7FAF;
+    --blue-light: #E3EEF8;
+    --gray: #909298;
+    --gray-light: #E2E3E6;
+    --text: #1A1C1F;
+    --text-mid: #5A5D64;
+    --text-light: #8F9198;
+    --border: #DADCE0;
+    --card: #FFFFFF;
+    --ring-stroke: 10;
+  }
+
+  body {
+    background: #D8D9DB;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 48px 20px;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .stage {
+    display: flex;
+    gap: 40px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .device {
+    background: #1A1A1A;
+    border-radius: 54px;
+    padding: 14px;
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,0.08),
+      0 40px 80px rgba(0,0,0,0.45),
+      0 0 120px rgba(0,0,0,0.15) inset;
+    width: 418px;
+    position: relative;
+  }
+
+  .device::before {
+    content: '';
+    position: absolute;
+    top: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 110px;
+    height: 34px;
+    background: #111;
+    border-radius: 20px;
+    z-index: 100;
+  }
+
+  .screen {
+    background: var(--bg);
+    border-radius: 42px;
+    overflow: hidden;
+    width: 390px;
+    height: 844px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Status bar */
+  .status-bar {
+    height: 54px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 24px 8px;
+    flex-shrink: 0;
+    background: var(--bg);
+    z-index: 10;
+  }
+
+  .status-time {
+    font-family: 'DM Mono', monospace;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .status-right {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-light);
+    letter-spacing: 0.5px;
+  }
+
+  /* ── Content scroll area */
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 0 78px;
+    scrollbar-width: none;
+  }
+  .content::-webkit-scrollbar { display: none; }
+
+  /* ── Tab bar */
+  .tab-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 78px;
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(12px);
+    border-top: 0.5px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    padding-top: 10px;
+    z-index: 50;
+  }
+
+  .tab-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .tab-item:active { opacity: 0.7; }
+
+  .tab-icon {
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .tab-icon svg {
+    width: 20px;
+    height: 20px;
+    stroke-width: 1.5;
+  }
+
+  .tab-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.3px;
+    color: var(--gray);
+    transition: color 0.15s;
+  }
+
+  .tab-item.active .tab-label { color: var(--teal-dark); font-weight: 500; }
+  .tab-item.active svg { stroke: var(--teal-dark); }
+  .tab-item:not(.active) svg { stroke: var(--gray); }
+
+  /* ── Page sections */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── Typography */
+  .lbl {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-light);
+  }
+
+  .body-text {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text-mid);
+  }
+
+  .page-title {
+    font-size: 26px;
+    font-weight: 500;
+    color: var(--text);
+    letter-spacing: -0.3px;
+    line-height: 1.2;
+  }
+
+  /* ── Cards */
+  .card {
+    background: var(--card);
+    border: 0.5px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .card-header {
+    padding: 18px 20px 12px;
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .metric-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 20px;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .metric-row:last-child { border-bottom: none; }
+
+  .metric-label {
+    font-size: 13px;
+    color: var(--text-mid);
+    line-height: 1.4;
+  }
+
+  .metric-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  /* ── Pills */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 100px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.3px;
+  }
+  .pill-teal { background: var(--teal-light); color: var(--teal-dark); }
+  .pill-amber { background: var(--amber-light); color: var(--amber); }
+  .pill-blue { background: var(--blue-light); color: var(--blue); }
+  .pill-gray { background: var(--gray-light); color: var(--text-mid); }
+
+  /* ── Tags */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 11px;
+    border-radius: 6px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.5px;
+  }
+  .tag-teal { background: var(--teal-light); color: var(--teal-dark); }
+  .tag-blue { background: var(--blue-light); color: var(--blue); }
+
+  /* ── Score ring */
+  .ring-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 28px 0 20px;
+    position: relative;
+  }
+
+  .ring-svg {
+    width: 180px;
+    height: 180px;
+  }
+
+  .ring-center {
+    position: absolute;
+    top: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 180px;
+    height: 180px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .ring-score {
+    font-size: 56px;
+    font-weight: 500;
+    color: var(--teal-dark);
+    letter-spacing: -2px;
+    line-height: 1;
+  }
+
+  .ring-denom {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text-light);
+  }
+
+  .ring-band {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--teal);
+    margin-top: 8px;
+  }
+
+  /* ── Bar */
+  .bar-track {
+    height: 4px;
+    background: var(--gray-light);
+    border-radius: 2px;
+    overflow: hidden;
+    flex: 1;
+  }
+  .bar-fill { height: 100%; border-radius: 2px; }
+
+  /* ── Presence bars */
+  .presence-row {
+    padding: 14px 0;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .presence-row:last-child { border-bottom: none; }
+  .presence-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+  }
+
+  /* ── Flag block */
+  .flag-block {
+    background: var(--amber-light);
+    border: 0.5px solid var(--amber);
+    border-radius: 12px;
+    padding: 16px 20px;
+  }
+
+  /* ── Access rows */
+  .access-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 13px 20px;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .access-row:last-child { border-bottom: none; }
+
+  /* ── Profile data right row */
+  .profile-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    border-bottom: 0.5px solid var(--border);
+    cursor: pointer;
+  }
+  .profile-row:last-child { border-bottom: none; }
+  .profile-row-left { display: flex; flex-direction: column; gap: 2px; }
+  .profile-row-right {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-light);
+  }
+  .chevron {
+    width: 16px;
+    height: 16px;
+    stroke: var(--text-light);
+    stroke-width: 1.5;
+    fill: none;
+  }
+
+  /* ── Band timeline */
+  .band-timeline {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: 16px 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .band-dot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 52px;
+  }
+  .band-circle {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .band-circle.teal { background: var(--teal-light); color: var(--teal-dark); }
+  .band-circle.amber { background: var(--amber-light); color: var(--amber); }
+  .band-circle.current {
+    background: var(--teal);
+    color: white;
+    box-shadow: 0 0 0 3px var(--teal-light);
+  }
+  .band-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--text-light);
+    letter-spacing: 0.3px;
+  }
+  .band-connector {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+    min-width: 16px;
+    margin-bottom: 22px;
+  }
+
+  /* ── Disclaimer */
+  .disclaimer {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-light);
+    line-height: 1.6;
+    letter-spacing: 0.3px;
+    border-top: 0.5px solid var(--border);
+    padding: 14px 20px;
+    font-style: italic;
+  }
+
+  /* Narrative serif */
+  .narrative {
+    font-family: 'DM Serif Display', serif;
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--text-mid);
+  }
+
+  /* ── Divider */
+  .divider {
+    height: 0.5px;
+    background: var(--border);
+    margin: 0 20px;
+  }
+
+  /* ── Pillar bars */
+  .pillar-row {
+    padding: 0 24px;
+    margin-bottom: 22px;
+  }
+  .pillar-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+  .pillar-name {
+    font-size: 13px;
+    color: var(--text-mid);
+  }
+  .pillar-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  /* Label above section */
+  .section-label {
+    padding: 0 24px;
+    margin-bottom: 10px;
+  }
+
+  /* Header area padding */
+  .page-header {
+    padding: 12px 24px 20px;
+  }
+
+  /* ── Transitions */
+  .page { animation: fadeIn 0.18s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Desktop layout */
+  @media (max-width: 900px) {
+    .stage { gap: 24px; }
+    .device { width: 390px; }
+    .screen { width: 362px; height: 784px; }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="device">
+    <div class="screen">
+
+      <!-- Status bar -->
+      <div class="status-bar">
+        <span class="status-time">09:41</span>
+        <span class="status-right">Updated May 2050</span>
+      </div>
+
+      <!-- Content -->
+      <div class="content">
+
+        <!-- ═══ HOME ═══ -->
+        <div class="page active" id="page-home">
+          <div style="padding: 0 24px 8px">
+            <div class="lbl" style="margin-bottom:6px">Civic Presence Index</div>
+            <div style="font-size:22px;font-weight:500;color:var(--text);letter-spacing:-0.3px;line-height:1.2">Arjun Mehta</div>
+          </div>
+
+          <!-- Score ring -->
+          <div class="ring-container">
+            <svg class="ring-svg" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- background track -->
+              <circle cx="90" cy="90" r="80" stroke="var(--gray-light)" stroke-width="10" fill="none"/>
+              <!-- teal arc: 78/100 of circumference, starts at top (-90deg) -->
+              <circle cx="90" cy="90" r="80"
+                stroke="var(--teal)"
+                stroke-width="10"
+                fill="none"
+                stroke-linecap="round"
+                stroke-dasharray="392.7"
+                stroke-dashoffset="86.4"
+                transform="rotate(-90 90 90)"/>
+              <!-- subtle dot markers at 0, 25, 50, 75, 100 -->
+              <circle cx="90" cy="10" r="2.5" fill="var(--border)"/>
+              <circle cx="170" cy="90" r="2.5" fill="var(--border)"/>
+              <circle cx="90" cy="170" r="2.5" fill="var(--border)"/>
+              <circle cx="10" cy="90" r="2.5" fill="var(--border)"/>
+            </svg>
+            <div class="ring-center">
+              <span class="ring-score">78</span>
+              <span class="ring-denom">/ 100</span>
+            </div>
+            <span class="ring-band">Band B · May 2050</span>
+          </div>
+
+          <!-- Pillar breakdown -->
+          <div class="section-label">
+            <span class="lbl">Pillar breakdown</span>
+          </div>
+
+          <div class="pillar-row">
+            <div class="pillar-top"><span class="pillar-name">Health</span><span class="pillar-val">82</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:82%;background:var(--teal)"></div></div>
+          </div>
+          <div class="pillar-row">
+            <div class="pillar-top"><span class="pillar-name">Presence</span><span class="pillar-val">71</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:71%;background:var(--blue)"></div></div>
+          </div>
+          <div class="pillar-row">
+            <div class="pillar-top"><span class="pillar-name">Emotional</span><span class="pillar-val">75</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:75%;background:var(--teal-mid)"></div></div>
+          </div>
+
+          <div style="height:0.5px;background:var(--border);margin:10px 24px 18px"></div>
+
+          <!-- Civic access entitlements -->
+          <div class="section-label" style="margin-bottom:12px">
+            <span class="lbl">Civic access this month</span>
+          </div>
+          <div style="padding:0 24px;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:32px">
+            <span class="tag tag-teal">Healthcare A2</span>
+            <span class="tag tag-blue">Housing B1</span>
+            <span class="tag tag-teal">Transit Open</span>
+            <span class="tag tag-blue">Education B</span>
+          </div>
+
+          <div style="padding:0 24px;margin-bottom:24px">
+            <div style="background:var(--card);border:0.5px solid var(--border);border-radius:10px;padding:14px 16px">
+              <span class="lbl" style="display:block;margin-bottom:6px">Next update</span>
+              <div style="font-family:'DM Mono',monospace;font-size:13px;color:var(--text)">01 June 2050  ·  Monthly cycle</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ HEALTH ═══ -->
+        <div class="page" id="page-health">
+          <div class="page-header">
+            <div class="lbl" style="margin-bottom:6px">May 2050 · Score 82</div>
+            <div class="page-title">Health</div>
+          </div>
+
+          <div style="padding:0 20px;margin-bottom:14px">
+            <div class="card">
+              <div class="card-header">
+                <span class="lbl">Physical metrics</span>
+              </div>
+              <div class="metric-row">
+                <span class="metric-label">HRV</span>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <span class="metric-value">58 ms</span>
+                  <span class="pill pill-teal">within range</span>
+                </div>
+              </div>
+              <div class="metric-row">
+                <span class="metric-label">Metabolic rate</span>
+                <span class="metric-value">1,840 kcal</span>
+              </div>
+              <div class="metric-row">
+                <span class="metric-label">Gait symmetry</span>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <span class="metric-value">96.2%</span>
+                  <span class="pill pill-teal">nominal</span>
+                </div>
+              </div>
+              <div class="metric-row">
+                <span class="metric-label">Resting HR</span>
+                <span class="metric-value">61 bpm</span>
+              </div>
+              <div class="metric-row">
+                <span class="metric-label">Blood O₂ proxy</span>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <span class="metric-value">97.4%</span>
+                  <span class="pill pill-teal">within range</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="padding:0 20px;margin-bottom:14px">
+            <div class="card">
+              <div class="card-header">
+                <span class="lbl">Stress signals</span>
+              </div>
+              <div class="metric-row">
+                <span class="metric-label">Cortisol load</span>
+                <span class="pill pill-amber">Moderate</span>
+              </div>
+              <div class="metric-row">
+                <span class="metric-label">Stress events / day</span>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <span class="metric-value">2.1 avg</span>
+                  <span class="pill pill-blue">informational</span>
+                </div>
+              </div>
+              <div class="metric-row">
+                <span class="metric-label">Recovery speed</span>
+                <span class="pill pill-teal">Adequate</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="padding:0 20px;margin-bottom:28px">
+            <div class="flag-block">
+              <div class="lbl" style="color:var(--amber);margin-bottom:8px">Signal flag · Active</div>
+              <p class="body-text" style="font-size:13px;line-height:1.65">Cortisol load exceeded baseline threshold for 6 consecutive days this month. A review request has been registered. No action is required from you at this time.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ PRESENCE ═══ -->
+        <div class="page" id="page-presence">
+          <div class="page-header">
+            <div class="lbl" style="margin-bottom:6px">May 2050 · Score 71</div>
+            <div class="page-title">Presence</div>
+          </div>
+
+          <div style="padding:0 20px;margin-bottom:14px">
+            <div class="card">
+              <div class="card-header">
+                <span class="lbl">Presence signals</span>
+              </div>
+              <div style="padding:4px 20px 10px">
+
+                <div class="presence-row">
+                  <div class="presence-top">
+                    <span class="metric-label">Dwell deviation</span>
+                    <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text)">74</span>
+                  </div>
+                  <div class="bar-track"><div class="bar-fill" style="width:74%;background:var(--teal)"></div></div>
+                </div>
+
+                <div class="presence-row">
+                  <div class="presence-top">
+                    <span class="metric-label">Path irregularity</span>
+                    <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text)">62</span>
+                  </div>
+                  <div class="bar-track"><div class="bar-fill" style="width:62%;background:var(--blue)"></div></div>
+                </div>
+
+                <div class="presence-row">
+                  <div class="presence-top">
+                    <span class="metric-label">Friction absorption</span>
+                    <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text)">80</span>
+                  </div>
+                  <div class="bar-track"><div class="bar-fill" style="width:80%;background:var(--teal)"></div></div>
+                </div>
+
+                <div class="presence-row">
+                  <div class="presence-top">
+                    <span class="metric-label">Attention completion</span>
+                    <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text)">68</span>
+                  </div>
+                  <div class="bar-track"><div class="bar-fill" style="width:68%;background:var(--blue)"></div></div>
+                </div>
+
+                <div class="presence-row">
+                  <div class="presence-top">
+                    <span class="metric-label">Unstructured initiation</span>
+                    <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text)">71</span>
+                  </div>
+                  <div class="bar-track"><div class="bar-fill" style="width:71%;background:var(--teal-mid)"></div></div>
+                </div>
+
+                <div class="presence-row" style="border-bottom:none">
+                  <div class="presence-top">
+                    <span class="metric-label">Spontaneous contribution</span>
+                    <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text)">66</span>
+                  </div>
+                  <div class="bar-track"><div class="bar-fill" style="width:66%;background:var(--teal-mid)"></div></div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+          <!-- Narrative paragraph -->
+          <div style="padding:0 20px;margin-bottom:4px">
+            <div class="card">
+              <div class="card-header">
+                <span class="lbl">What the city saw this month</span>
+              </div>
+              <div style="padding:18px 20px">
+                <p class="narrative">Movement patterns this month were moderately varied. Dwell times at community nodes held close to historical range. Path choices showed mild regularity, with limited deviation from familiar routes in the second and third weeks. Engagement with civic infrastructure was broadly sustained. Two instances of early session exit were noted in week three.</p>
+              </div>
+              <div class="disclaimer">This narrative does not know why. It only saw what.</div>
+            </div>
+          </div>
+
+          <div style="height:28px"></div>
+        </div>
+
+        <!-- ═══ ACCESS ═══ -->
+        <div class="page" id="page-access">
+          <div class="page-header">
+            <div class="lbl" style="margin-bottom:6px">Band B · May 2050</div>
+            <div class="page-title">Access</div>
+          </div>
+
+          <!-- Healthcare -->
+          <div style="padding:0 20px;margin-bottom:14px">
+            <div class="card">
+              <div class="card-header">
+                <span class="lbl">Healthcare</span>
+              </div>
+              <div class="access-row">
+                <span class="metric-label">Primary care</span>
+                <span class="pill pill-teal">Open access</span>
+              </div>
+              <div class="access-row">
+                <span class="metric-label">Specialist referral</span>
+                <span class="pill pill-teal">Band A2</span>
+              </div>
+              <div class="access-row">
+                <span class="metric-label">Mental health sessions</span>
+                <span style="font-family:'DM Mono',monospace;font-size:13px;color:var(--text)">8 / month</span>
+              </div>
+              <div class="access-row">
+                <span class="metric-label">Preventive screening</span>
+                <span class="pill pill-teal">Eligible</span>
+              </div>
+              <div class="access-row">
+                <span class="metric-label">Emergency access</span>
+                <span class="pill pill-teal">Unrestricted</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Housing + Civic -->
+          <div style="padding:0 20px;margin-bottom:14px">
+            <div class="card">
+              <div class="card-header">
+                <span class="lbl">Housing + Civic</span>
+              </div>
+              <div class="access-row">
+                <span class="metric-label">Housing allocation band</span>
+                <span style="font-family:'DM Mono',monospace;font-size:13px;color:var(--text)">B1</span>
+              </div>
+              <div class="access-row">
+                <span class="metric-label">Transit pass</span>
+                <span class="pill pill-teal">Open</span>
+              </div>
+              <div class="access-row">
+                <span class="metric-label">Public amenity tier</span>
+                <span style="font-family:'DM Mono',monospace;font-size:13px;color:var(--text)">Standard +</span>
+              </div>
+              <div class="access-row">
+                <span class="metric-label">Civic participation quota</span>
+                <span style="font-family:'DM Mono',monospace;font-size:13px;color:var(--text)">6 sessions</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Education + Work -->
+          <div style="padding:0 20px;margin-bottom:28px">
+            <div class="card">
+              <div class="card-header">
+                <span class="lbl">Education + Work</span>
+              </div>
+              <div class="access-row">
+                <span class="metric-label">Education access tier</span>
+                <span class="pill pill-blue">Band B</span>
+              </div>
+              <div class="access-row">
+                <span class="metric-label">Vocational programme</span>
+                <span class="pill pill-teal">Eligible</span>
+              </div>
+              <div class="access-row">
+                <span class="metric-label">Cooperative work placement</span>
+                <span class="pill pill-blue">Waitlisted</span>
+              </div>
+              <div class="access-row">
+                <span class="metric-label">Research institution access</span>
+                <span class="pill pill-gray">Restricted</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ PROFILE ═══ -->
+        <div class="page" id="page-profile">
+          <div class="page-header">
+            <div class="lbl" style="margin-bottom:6px">Citizen record</div>
+            <div class="page-title">Profile</div>
+          </div>
+
+          <!-- Identity card -->
+          <div style="padding:0 20px;margin-bottom:14px">
+            <div class="card">
+              <div class="card-header">
+                <span class="lbl">Identity</span>
+              </div>
+              <div class="metric-row">
+                <span class="metric-label">Citizen ID</span>
+                <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text)">IND-MH-047291</span>
+              </div>
+              <div class="metric-row">
+                <span class="metric-label">Zone</span>
+                <span style="font-family:'DM Mono',monospace;font-size:13px;color:var(--text)">MH-West / 4B</span>
+              </div>
+              <div class="metric-row">
+                <span class="metric-label">Registered</span>
+                <span style="font-family:'DM Mono',monospace;font-size:13px;color:var(--text)">14 Jan 2041</span>
+              </div>
+              <div class="metric-row">
+                <span class="metric-label">Token status</span>
+                <span class="pill pill-teal">Active</span>
+              </div>
+              <div class="metric-row">
+                <span class="metric-label">Current band</span>
+                <span style="font-family:'DM Mono',monospace;font-size:13px;color:var(--text)">B</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Band history -->
+          <div style="padding:0 20px;margin-bottom:14px">
+            <div class="card">
+              <div class="card-header">
+                <span class="lbl">Band history</span>
+              </div>
+              <div class="band-timeline">
+                <div class="band-dot">
+                  <div class="band-circle teal">C</div>
+                  <span class="band-date">Jan '48</span>
+                </div>
+                <div class="band-connector"></div>
+                <div class="band-dot">
+                  <div class="band-circle teal">C</div>
+                  <span class="band-date">Jul '48</span>
+                </div>
+                <div class="band-connector"></div>
+                <div class="band-dot">
+                  <div class="band-circle teal">B</div>
+                  <span class="band-date">Jan '49</span>
+                </div>
+                <div class="band-connector"></div>
+                <div class="band-dot">
+                  <div class="band-circle amber">B</div>
+                  <span class="band-date">Jul '49</span>
+                </div>
+                <div class="band-connector"></div>
+                <div class="band-dot">
+                  <div class="band-circle current">B</div>
+                  <span class="band-date">May '50</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Data rights -->
+          <div style="padding:0 20px;margin-bottom:28px">
+            <div class="card">
+              <div class="card-header">
+                <span class="lbl">Data rights</span>
+              </div>
+              <div class="profile-row">
+                <div class="profile-row-left">
+                  <span style="font-size:13px;color:var(--text)">Request data export</span>
+                  <span style="font-size:11px;color:var(--text-light)">Full record in open format</span>
+                </div>
+                <svg class="chevron" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="profile-row">
+                <div class="profile-row-left">
+                  <span style="font-size:13px;color:var(--text)">View institution access log</span>
+                  <span style="font-size:11px;color:var(--text-light)">Who accessed your record</span>
+                </div>
+                <svg class="chevron" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="profile-row">
+                <div class="profile-row-left">
+                  <span style="font-size:13px;color:var(--text)">Dispute a signal event</span>
+                  <span style="font-size:11px;color:var(--text-light)">Flag an inaccurate data point</span>
+                </div>
+                <svg class="chevron" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="profile-row" style="border-bottom:none">
+                <div class="profile-row-left">
+                  <span style="font-size:13px;color:var(--text)">Apply for token deactivation</span>
+                  <span style="font-size:11px;color:var(--text-light)">Permanent opt-out request</span>
+                </div>
+                <svg class="chevron" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /content -->
+
+      <!-- Tab bar -->
+      <div class="tab-bar">
+        <div class="tab-item active" id="tab-home" onclick="switchTab('home')">
+          <div class="tab-icon">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M3 9.5L10 3l7 6.5V17a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <span class="tab-label">Home</span>
+        </div>
+        <div class="tab-item" id="tab-health" onclick="switchTab('health')">
+          <div class="tab-icon">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M10 17s-7-4.35-7-9a5 5 0 0110 0 5 5 0 0110 0c0 4.65-7 9-7 9" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 9h2l1-2 2 4 1-2h2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <span class="tab-label">Health</span>
+        </div>
+        <div class="tab-item" id="tab-presence" onclick="switchTab('presence')">
+          <div class="tab-icon">
+            <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke-linecap="round"/><circle cx="10" cy="10" r="3" stroke-linecap="round"/><circle cx="10" cy="10" r="0.5" fill="currentColor"/></svg>
+          </div>
+          <span class="tab-label">Presence</span>
+        </div>
+        <div class="tab-item" id="tab-access" onclick="switchTab('access')">
+          <div class="tab-icon">
+            <svg viewBox="0 0 20 20" fill="none"><rect x="3" y="9" width="14" height="9" rx="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 9V6a3 3 0 016 0v3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="13.5" r="1" fill="var(--gray)"/></svg>
+          </div>
+          <span class="tab-label">Access</span>
+        </div>
+        <div class="tab-item" id="tab-profile" onclick="switchTab('profile')">
+          <div class="tab-icon">
+            <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="7" r="3" stroke-linecap="round"/><path d="M3 17c0-3.314 3.134-6 7-6s7 2.686 7 6" stroke-linecap="round"/></svg>
+          </div>
+          <span class="tab-label">Profile</span>
+        </div>
+      </div>
+
+    </div><!-- /screen -->
+  </div><!-- /device -->
+</div><!-- /stage -->
+
+<script>
+function switchTab(name) {
+  // Hide all pages
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+
+  // Show selected
+  document.getElementById('page-' + name).classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+
+  // Scroll content to top
+  document.querySelector('.content').scrollTop = 0;
+}
+</script>
+</body>
+</html>
